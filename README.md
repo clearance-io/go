@@ -16,7 +16,7 @@ Static GitHub Pages site that serves the Go vanity import path `clearancehq.dev/
 
 ## Regenerating
 
-    python3 tools/gen.py                       # uses _handoff/sep19-packages.txt if present, else `go list ./...`
+    python3 tools/gen.py --module-dir <clearance checkout>   # `go list ./...` there (or set CLEARANCE_SRC)
     python3 tools/gen.py --packages list.txt   # explicit list, one import path per line
 
 Run it when packages are added or removed, then commit. Setup steps: `JAMES-STEPS.md`.
