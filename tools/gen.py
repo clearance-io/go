@@ -3,8 +3,7 @@
 
 Package list, first match wins:
   1. --packages FILE            (one import path per line)
-  2. /Users/jerf/projects/clearance/_handoff/sep19-packages.txt, when it exists
-  3. `go list ./...` in --module-dir (read-only), module prefix rewritten
+  2. `go list ./...` in --module-dir (default: $CLEARANCE_SRC), module prefix rewritten
 
 Both github.com/jfillman/clearance and clearancehq.dev/clearance prefixes are accepted.
 Writes clearance/index.html, clearance/<pkg>/index.html, 404.html, index.html.
@@ -16,17 +15,16 @@ VANITY = "clearancehq.dev/clearance"
 OLD = "github.com/jfillman/clearance"
 REPO = "https://github.com/clearance-io/clearance"
 DOCS = "https://docs.clearancehq.dev"
-HANDOFF = "/Users/jerf/projects/clearance/_handoff/sep19-packages.txt"
-DEFAULT_MODULE_DIR = "/Users/jerf/projects/clearance/clearance"
+DEFAULT_MODULE_DIR = os.environ.get("CLEARANCE_SRC", "")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def load(args):
     if args.packages:
         lines = open(args.packages).read().split()
-    elif os.path.exists(HANDOFF):
-        lines = open(HANDOFF).read().split()
     else:
+        if not args.module_dir:
+            sys.exit("give --packages FILE or --module-dir DIR (or set CLEARANCE_SRC)")
         lines = subprocess.run(["go", "list", "./..."], cwd=args.module_dir, check=True,
                                capture_output=True, text=True).stdout.split()
     subs = set()
